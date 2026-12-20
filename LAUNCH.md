@@ -11,6 +11,7 @@ Plan on about an hour the first time. Nothing here needs coding.
 
 ---
 
+
 ## 1. Buy the domain
 
 1. Go to a registrar such as Cloudflare, Porkbun or Namecheap.
