@@ -112,6 +112,7 @@ The **Shop** tab reads `site/shop/items.json`. Each piece is one block in the li
 
 Requests to buy arrive in the same email as custom orders, marked **Shop: request to buy**, with the piece, quantity and pickup or shipping preference. Nobody pays on the site: you reply to arrange payment (Venmo, Square invoice, cash at pickup, whatever you like).
 
+
 Lab orders now also include the model as an **.stl file attachment**, ready to open in Bambu Studio.
 
 ## Making changes later
