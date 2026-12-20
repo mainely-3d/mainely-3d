@@ -3,6 +3,8 @@
 // Optional: LAB_MODEL to choose a different Claude model.
 
 
+
+
 const MAX_PROMPT = 20000;      // characters
 const MAX_IMAGE = 3_000_000;   // base64 characters (about 2 MB)
 
