@@ -26,7 +26,7 @@ window.claude={use:async n=>n==='sample'?sample:null}})();
 </script>
 <meta name="claude:search" content="Website for Mainely 3D, a custom 3D printing studio making keychains, trinkets, family busts, florist arrangement accessories and 3D maps of Portland, Maine. Visitors watch the logo draw itself, see a short animation of an idea becoming a print, sketch ideas in the Mainely 3D Lab that only produces printable object concepts, and send a custom order with photos, measurements and filament colors. Dark page with pine-green filament tree logo, like a maker shop or print-on-demand studio site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&family=Caveat:wght@600;700&family=Pacifico&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0f100e;--panel:#181a16;--panel2:#20231d;--ink:#eef0ea;--mute:#a6ab9e;--pine:#6f8f3c;--lime:#bcd96e;--line:#2c3027;--red:#d2553b}
 *{box-sizing:border-box;min-width:0}
@@ -756,7 +756,26 @@ let A=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a[0]*b[1
 const z0=-d/2,z1=d/2,T=ear(P),f=P.map(p=>V(g,p[0],p[1],z1)),b=P.map(p=>V(g,p[0],p[1],z0));
 for(let i=0;i<T.length;i+=3){g.i.push(f[T[i]],f[T[i+1]],f[T[i+2]]);g.i.push(b[T[i]],b[T[i+2]],b[T[i+1]])}
 for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];Q(g,V(g,p[0],p[1],z0),V(g,q[0],q[1],z0),V(g,q[0],q[1],z1),V(g,p[0],p[1],z1))}return g}
+const TF={sans:'700 100px Montserrat, Arial, sans-serif',block:'900 100px "Big Shoulders Display", Impact, sans-serif',script:'400 100px Pacifico, "Brush Script MT", cursive',serif:'800 100px "Playfair Display", Georgia, serif'};
+const tfont=f=>TF[String(f||'').toLowerCase()]||TF.sans;
+async function fonts(parts){if(!document.fonts)return;const need=new Set((Array.isArray(parts)?parts:[]).filter(s=>String(s?.shape).toLowerCase()==='text').map(s=>tfont(s.font)));
+await Promise.all([...need].map(f=>document.fonts.load(f).catch(()=>{})))}
+/* raised lettering: draw the words on a canvas, then turn the inked pixels into merged boxes */
+function txt(str,h,d){const g=G(),t=String(str||'').replace(/\s+/g,' ').trim().slice(0,40);if(!t)return g;
+const k=Math.max(3,Math.min(10,120/h)),fpx=Math.round(h*k*1.35),c=document.createElement('canvas'),x=c.getContext('2d');
+x.font=tfont(arguments[3]).replace('100px',fpx+'px');const m=x.measureText(t),W=Math.ceil(m.width+fpx*.4),H=Math.ceil(fpx*1.6);if(W*H>4e6)return g;
+c.width=W;c.height=H;x.font=tfont(arguments[3]).replace('100px',fpx+'px');x.textBaseline='alphabetic';x.fillStyle='#000';x.fillText(t,fpx*.2,fpx*1.15);
+const D=x.getImageData(0,0,W,H).data,ink=(i,j)=>D[(j*W+i)*4+3]>110;
+let x0=W,x1=-1,y0=H,y1=-1;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(ink(i,j)){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+if(x1<0)return g;const mw=+arguments[4],fit=mw>0&&(x1-x0+1)/k>mw?mw*k/(x1-x0+1):1,sc=fit/k,cx=(x0+x1+1)/2,cy=(y0+y1+1)/2,open=new Map();
+const emit=(a,b,top,bot)=>{const w=(b-a)*sc,hh=(bot-top)*sc,px=((a+b)/2-cx)*sc,py=(cy-(top+bot)/2)*sc,bx=box(w,hh,d),o=g.p.length/3;
+for(let n=0;n<bx.p.length;n+=3)g.p.push(bx.p[n]+px,bx.p[n+1]+py,bx.p[n+2]);for(const q of bx.i)g.i.push(q+o)};
+for(let j=y0;j<=y1+1;j++){const runs=new Map();if(j<=y1){let i=x0;while(i<=x1){if(!ink(i,j)){i++;continue}let e=i;while(e<=x1&&ink(e,j))e++;runs.set(i+':'+e,1);i=e}}
+for(const[key,top]of open)if(!runs.has(key)){const[a,b]=key.split(':').map(Number);emit(a,b,top,j);open.delete(key)}
+for(const key of runs.keys())if(!open.has(key))open.set(key,j)}
+return g}
 function prim(s){const k=String(s.shape||'').toLowerCase(),L=(v,d)=>cl(v,d,.2,400);
+if(k==='text')return txt(s.text,cl(s.height,8,3,80),cl(s.depth,1.6,.6,20),s.font,cl(s.maxWidth,0,0,400));
 if(k==='box'){const z=Array.isArray(s.size)?s.size:[10,10,10];return box(L(z[0],10),L(z[1],10),L(z[2],10))}
 if(k==='cylinder')return cyl(L(s.r,5),s.r2==null?L(s.r,5):cl(s.r2,0,0,400),L(s.h,10));
 if(k==='cone')return cyl(L(s.r,5),0,L(s.h,10));
@@ -828,7 +847,7 @@ const up=e=>{pts.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);c
 cv.addEventListener('wheel',e=>{e.preventDefault();auto=false;dist=Math.min(S*6,Math.max(S*.7,dist*(1+e.deltaY*.0012)))},{passive:false});
 cv.addEventListener('dblclick',()=>{th=.6;ph=1.08;dist=S*2.5;auto=true});
 return{replay(){start=performance.now()},dispose(){dead=true;cancelAnimationFrame(raf)}}}
-return{build,stl,view}})();
+return{build,fonts,stl,view}})();
 
 
 /* Lab entrance: an extruder prints the panel's frame, infills it, then the Lab appears */
@@ -987,7 +1006,7 @@ const toBlob=d=>{const [m,b]=d.split(',');const s=atob(b),a=new Uint8Array(s.len
 const pv=$('#pv');let viewer=null,mesh=null,dls=null;
 window.claude?.use?.('downloads').then(d=>{dls=d}).catch(()=>{});
 const DIM={'Small (under 6 cm)':45,'Medium (6–15 cm)':95,'Large (15–25 cm)':180};
-const SPEC=dim=>`You are the 3D designer for Mainely 3D, a small FDM 3D printing studio in Maine. You build a printable 3D model of the customer's idea out of simple solid primitives. A web viewer renders your model and exports it as an STL file.
+const SPEC=dim=>`You are the 3D designer for Mainely 3D, a small FDM 3D printing studio. You build a printable 3D model of exactly what the customer asked for out of simple solid primitives. A web viewer renders your model and exports it as an STL file.
 
 SCOPE: only physical objects that can be printed on a desktop FDM printer (max 250 mm per side): keychains, trinkets, figurines, busts, ornaments, florist accessories, coasters, signs, terrain, maps, desk toys, planters and the like. Refuse (ok:false, with a friendly reason) anything that is not a printable object, anything unsafe or illegal (weapons, weapon parts, gun accessories, drug gear), sexual content, or a likeness of a real famous person or a trademarked character.
 
@@ -1000,21 +1019,25 @@ PRIMITIVES (each part is placed with "pos":[x,y,z] = the center of the shape, th
 - sphere: "r", optional "scale":[sx,sy,sz] for ellipsoids (great for heads, bodies, petals, claws, blobs).
 - torus: "r" ring radius, "tube" tube radius. The ring lies in the X-Y plane facing the viewer; use "rot":[90,0,0] to lay it flat.
 - extrude: "points":[[x,y],...] one simple closed outline (no self-crossing, 3-120 points, no holes) drawn in the X-Y plane around 0,0, extruded "depth" mm along Z and centered on z=0. Best for keychain bodies, plaques, signs, map outlines, silhouettes and flat charms. Use enough points for smooth curves.
-- lathe: "points":[[radius,y],...] a profile listed bottom to top and spun around the Y axis. Start and end at radius 0 to make it solid. Best for vases, buoys, lighthouses, ornaments, pots, bottles, round bases.
+- lathe: "points":[[radius,y],...] a profile listed bottom to top and spun around the Y axis. Start and end at radius 0 to make it solid. Best for vases, ornaments, pots, bottles, cups, round bases.
+- text: "text":"the exact words", "height" letter height in mm (6-40), "depth" how far the letters stick out in mm (1.2-3), "font": "sans" (bold, the default), "block" (tall condensed), "script" (bold connected cursive, good for names and gifts) or "serif" (classic). Optional "maxWidth" in mm: the words shrink to fit inside it (always set it to the width of the face the text sits on, minus 8 mm). Text runs about 0.6 x height x number of characters wide in "sans" and "serif", 0.45 in "block", 0.7 in "script". Real raised lettering in the X-Y plane facing the viewer (+Z), centered on "pos", extruded along Z. Rotate it like any part. Up to 40 characters on one line; use one text part per line.
 Every part also has "name" (short) and "color" (#hex filament color).
 
 DESIGN RULES
-- Make it instantly recognizable and charming, like a well-designed cartoon figurine or a top-selling Etsy print: chunky proportions, rounded friendly forms, a clear silhouette from the front. Use 10-50 parts; spend them on the features that make it recognizable.
+- STAY ON THE REQUEST. Model the subject, theme, style and wording the customer gave, and nothing they didn't ask for. Do NOT add lobsters, pine trees, moose, buoys, lighthouses, anchors, the shape of Maine, nautical or "Maine" touches, or our logo unless the customer's own words ask for them. An ornament is just an ornament unless they say otherwise; a keychain is just a keychain. When the request is vague, keep it simple and classic rather than adding a theme.
+- TEXT IS REQUIRED WHEN ASKED. If the customer gives a name, date, initials or any words, put them on the model with "text" parts, spelled and capitalized exactly as they wrote them (use all caps only if they did, or for a sign). Make text the hero: big enough to read (letter height at least 6 mm, larger when there's room), raised 1.2-2 mm from a flat face, on a plaque, banner, base or the flat front of the object. Never curve text over a sphere: give round things (ornaments, balls) a flat disc or flattened front face for the lettering. On a round base or curved surface, add a small flat box plaque on the front for the words and put the text on the plaque. Text sits fully on its background with the back of the letters sunk 0.5 mm into it.
+- Make it instantly recognizable and appealing, like a top-selling Etsy print: clean proportions, a clear silhouette from the front. Use 10-60 parts; spend them on the features that make it recognizable.
 - One connected solid: every part overlaps its neighbor by 1-3 mm. Nothing floats. Give it a flat, stable bottom (or a flat back for keychains and plaques).
 - Real print size: the largest dimension is about ${dim} mm. Walls at least 1.5 mm, thin features at least 3 mm thick.
-- Keychains and charms: a flat extruded body 4-8 mm thick, details as raised extrusions or half-sunk spheres on its front face, plus a torus loop (r about 5, tube about 1.8) overlapping the top edge.
-- LIKENESSES: if the piece portrays a specific real person or pet (busts, figurines, caricatures or statues of people or animals, family sets, anything made from a photo of a person or pet), do NOT model it: our designers sculpt likenesses by hand. Return "likeness":true, "parts":[], and "details": 4-6 short, specific notes a sculptor would use (pose, hair, clothing, expression, accessories, base and finish), written to the customer in a warm, confident voice.
+- Keychains and charms: a flat extruded body 4-8 mm thick, details as raised extrusions, text or half-sunk spheres on its front face, plus a torus loop (r about 5, tube about 1.8) overlapping the top edge.
+- Ornaments: a flat disc, star, bauble outline or other shape the customer named, 4-6 mm thick, with any name or words raised on the front, plus a torus hanging loop on top.
+- PEOPLE, FACES AND PETS: do model them, as a stylized figurine or bust (think collectible vinyl figure): head as a sphere or ellipsoid, then face features that make it read instantly: eyes (small dark spheres half-sunk, or white sclera with dark pupils), brows (thin boxes or flattened ellipsoids), nose, mouth (a flattened dark ellipsoid or thin torus segment), ears, and hair built from several overlapping scaled spheres in the right color and style (bun, ponytail, curls, bald, beard, bangs). Add glasses (tori with a box bridge), hats, clothing colors and accessories the customer mentioned or the photo shows. Neck, shoulders/torso and a round base with any name as text. Spend most parts on the head and face. For pets, match breed shape, ear style, markings and colors. Set "likeness":true and also give "details": 3-5 short notes for our sculptor about what to refine by hand, written warmly to the customer.
 - Maps and terrain: a base plate, water as a lower blue layer, land as stacked extruded layers 2-4 mm thick that step up with elevation.
 - Use the customer's colors when given; otherwise choose attractive filament colors. At most 5 distinct colors.
-- Fine text and lettering cannot be modeled here: leave them off and say in "notes" that they will be added when the design is finished.
+- Very small text (under 6 mm tall) won't print cleanly: make it bigger or say in "notes" that our designer will finish it.
 
-EXAMPLE (a small buoy keychain, for format only):
-{"ok":true,"title":"Buoy keychain","summary":"A chunky lobster buoy with a white stripe and a ring loop.","size":"22 x 58 x 22 mm","colors":"Lobster red, snow white, granite gray","notes":"Print upright, no supports.","parts":[{"name":"buoy","shape":"lathe","color":"#c8422b","pos":[0,0,0],"points":[[0,0],[8,0.5],[11,6],[11.5,28],[9,38],[4,45],[0,46]]},{"name":"stripe","shape":"cylinder","color":"#f3f2ec","pos":[0,20,0],"r":11.8,"h":8},{"name":"loop","shape":"torus","color":"#8a8d86","pos":[0,50,0],"r":5,"tube":1.8}]}
+EXAMPLE (format only; never copy its subject, shapes or colors):
+{"ok":true,"title":"Name plaque","summary":"A rounded rectangle plaque with the name SAM raised on the front.","size":"80 x 34 x 6 mm","colors":"Black, white","notes":"Print flat on its back, no supports.","parts":[{"name":"plaque","shape":"box","color":"#1d1f18","pos":[0,17,0],"size":[80,34,4]},{"name":"name","shape":"text","color":"#f3f2ec","pos":[0,17,2.5],"text":"SAM","height":18,"depth":1.6,"font":"sans"}]}
 
 Reply with JSON only, no other text:
 {"ok":true|false,"reason":"only when ok is false","likeness":true|false,"details":["only for likenesses"],"title":"short name","summary":"2 sentences describing the printed object","size":"W x H x D mm","colors":"filament colors","notes":"print orientation, supports and finishing","parts":[...]}`;
@@ -1044,20 +1067,20 @@ let ask=SPEC(DIM[st.size]||95);
 if(change&&concept)ask+=`\n\nCURRENT MODEL:\n${JSON.stringify({title:concept.title,summary:concept.summary,size:concept.size,colors:concept.colors,notes:concept.notes,parts:concept.parts})}\n\nThe customer wants this change: """${change.slice(0,400)}"""\nReturn the complete updated model in the same JSON format. Keep everything they didn't ask to change.`;
 else ask+=`\n\nCUSTOMER REQUEST: """${p.slice(0,600)||'Turn the attached photo into a print.'}"""
 ${imgs.length?(bg==='keep'?'The customer attached a photo. Base the design on it and KEEP its background: turn the scene into part of the print as a relief backdrop or sculpted base, simplified so it can print.':'The customer attached a photo. Model only its main subject and REMOVE the background: ignore everything behind the subject, optionally on a small plain base.')+' A private person in the photo is fine (family busts and figurines are a core service). Capture their recognizable features: hair style and color, glasses, beard, clothing colors.':''}
-Category: ${st.cat}.${st.cat==='Figurines & busts'?' This is almost always a likeness: follow the LIKENESSES rule unless it is clearly a generic object.':''} Size: ${st.size}. Colors: ${st.paint?'ONE solid color only (white or light gray). The customer will paint it at home with acrylics, so give it crisp raised details, clearly separated areas to paint, and no fragile bits. Set every part to #f3f2ec.':st.colors.join(', ')||'designer\'s choice'}.`;
+Category: ${st.cat} (context only: don't add theme decorations because of it).${st.cat==='Figurines & busts'?' This is usually a person or pet: follow the PEOPLE, FACES AND PETS rule.':''} Size: ${st.size}. Colors: ${st.paint?'ONE solid color only (white or light gray). The customer will paint it at home with acrylics, so give it crisp raised details, clearly separated areas to paint, and no fragile bits. Set every part to #f3f2ec.':st.colors.join(', ')||'designer\'s choice'}.`;
 try{
 const r=await sample.json(ask,imgs.length?{modelTier:'complex',images:imgs}:{modelTier:'complex'});
 if(photoNote)$('#labNote').textContent='Your photo couldn\'t be sent to the Lab here, so this model is based on your words only.';
 if(!r||r.ok===false){pv.innerHTML=`<div class="ph">${esc(r?.reason||'That one isn\'t something we can print. Try describing a physical object.')}</div>`;return}
-if(r.likeness||!Array.isArray(r.parts)||!r.parts.length){showBrief(r,p,bg);return}
-const m=M3.build(r.parts);if(!m)throw new Error('empty');
+if(!Array.isArray(r.parts)||!r.parts.length){showBrief(r,p,bg);return}
+await M3.fonts(r.parts);const m=M3.build(r.parts);if(!m)throw new Error('empty');
 mesh=m;concept={prompt:p||'Based on my photo',...r,bg,photo:lpic,cat:st.cat};
 const cv=document.createElement('canvas');cv.setAttribute('aria-label','3D model of '+(r.title||'your design')+'. Drag to spin.');pv.replaceChildren(cv);
 const hint=document.createElement('span');hint.className='hint';hint.textContent='Drag to spin · pinch to zoom';pv.appendChild(hint);
 viewer=M3.view(cv,m);if(!viewer)pv.innerHTML='<div class="ph">Your device can\'t show 3D here, but we\'ve got your model.</div>';
 const sz=m.size.map(v=>Math.round(v)).join(' × ')+' mm';
 $('#oT').textContent=r.title||'Your model';$('#oD').textContent=r.summary||'';
-$('#oS').innerHTML=[['Size',sz],['Colors',r.colors],['Parts',(r.parts||[]).length+' shapes'],['Print notes',r.notes]].map(([k,v])=>`<li><b>${k}</b>${esc(v||'—')}</li>`).join('');
+$('#oS').innerHTML=[['Size',sz],['Colors',r.colors],['Parts',(r.parts||[]).length+' shapes'],['Print notes',r.notes],...(Array.isArray(r.details)&&r.details.length?[['Hand-finished by our sculptor',r.details.slice(0,5).join(' · ')]]:[])].map(([k,v])=>`<li><b>${k}</b>${esc(v||'—')}</li>`).join('');
 
 $('#out').hidden=false;$('#labGo').hidden=true;$('#labNote').hidden=true;sent=false;
 setTimeout(()=>{if(concept&&!sent&&!$('#res').hidden&&location.hash==='#lab')openSheet()},3400);
