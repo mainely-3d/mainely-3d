@@ -62,3 +62,5 @@ const json = (obj, status) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 
 export const config = { path: "/api/lab" };
+
+
