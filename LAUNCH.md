@@ -103,6 +103,7 @@ The **Shop** tab reads `site/shop/items.json`. Each piece is one block in the li
 ]
 ```
 
+
 - **status**: `for-sale` (shows a Request to buy button), `sold` (shows Sold out and an Ask us to print another button) or `custom` (gallery piece with a Want one like this? button, no price).
 - **qty**: how many you have. Set it to `0` and the piece shows Sold out automatically.
 - **photos**: upload square-ish JPGs (about 1200 px, under 500 KB each) into `site/shop/` and list their names. The first one is the cover; customers swipe for the rest.
