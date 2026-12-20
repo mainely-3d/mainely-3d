@@ -5,6 +5,7 @@ What's in this folder:
 - `site/index.html` is the whole website.
 - `netlify/edge-functions/lab.js` is the small server piece that lets the Mainely 3D Lab talk to Claude.
 - `netlify.toml` tells Netlify where everything is.
+- `site/shop/items.json` is the list of pieces in the Shop & gallery tab. Product photos go in `site/shop/`.
 
 Plan on about an hour the first time. Nothing here needs coding.
 
@@ -80,6 +81,38 @@ Until the key is added, the site works fine. The Lab will say it can't run, and 
 - Open the site on your phone and on a computer.
 - Send a custom order with a photo and make sure the email arrives. Check your spam folder the first time and mark it "not spam".
 - Run an idea through the Lab, then send it, and make sure that email arrives too.
+
+## 8. Shop & gallery
+
+The **Shop** tab reads `site/shop/items.json`. Each piece is one block in the list. Copy this template, fill it in, and put a comma between blocks:
+
+```json
+[
+  {
+    "id": "LOB-01",
+    "title": "Lobster fidget keychain",
+    "status": "for-sale",
+    "price": "$12",
+    "qty": 6,
+    "category": "Business merch & swag",
+    "size": "7 cm",
+    "colors": "Red and white",
+    "description": "Clicky, wiggly and built to survive a pocket.",
+    "photos": ["shop/lobster-1.jpg", "shop/lobster-2.jpg"]
+  }
+]
+```
+
+- **status**: `for-sale` (shows a Request to buy button), `sold` (shows Sold out and an Ask us to print another button) or `custom` (gallery piece with a Want one like this? button, no price).
+- **qty**: how many you have. Set it to `0` and the piece shows Sold out automatically.
+- **photos**: upload square-ish JPGs (about 1200 px, under 500 KB each) into `site/shop/` and list their names. The first one is the cover; customers swipe for the rest.
+- **category** (optional): if it matches one of the order form's print types, Want one like this? picks that type for the customer.
+- **"hidden": true** takes a piece off the page without deleting it.
+- Everything except **title** is optional. Quotes and commas matter: if the Shop tab shows "New pieces are on the printer" when you have items, paste the file into jsonlint.com to find the typo.
+
+Requests to buy arrive in the same email as custom orders, marked **Shop: request to buy**, with the piece, quantity and pickup or shipping preference. Nobody pays on the site: you reply to arrange payment (Venmo, Square invoice, cash at pickup, whatever you like).
+
+Lab orders now also include the model as an **.stl file attachment**, ready to open in Bambu Studio.
 
 ## Making changes later
 

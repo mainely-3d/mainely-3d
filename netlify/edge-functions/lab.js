@@ -44,8 +44,12 @@ export default async (req) => {
   });
 
   if (!upstream.ok) {
-    console.log("Claude API error", upstream.status, await upstream.text());
-    return json({ error: upstream.status === 429 ? "rate_limited" : "upstream" }, upstream.status === 429 ? 429 : 502);
+    const detail = await upstream.text();
+    console.log("Claude API error", upstream.status, detail);
+    // Pass back the Anthropic status code (401 = bad key, 400 = often low credit, 404 = unknown model) to help troubleshooting.
+    let reason = "";
+    try { reason = JSON.parse(detail)?.error?.type || ""; } catch {}
+    return json({ error: upstream.status === 429 ? "rate_limited" : "upstream", status: upstream.status, reason }, upstream.status === 429 ? 429 : 502);
   }
 
   // Stream the server-sent events straight through to the page.

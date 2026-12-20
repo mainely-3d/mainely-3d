@@ -380,6 +380,62 @@ pre.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
 footer{border-top:1px solid var(--line);padding:40px 0;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
 </style>
+<style>
+#shop{min-height:100svh}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.shead p{color:var(--mute);max-width:36em;margin:0}
+.sfil{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.sfil button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#0d0f0b}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.sitem{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.sph{position:relative;aspect-ratio:1;background:#0b0c0a;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.sph::-webkit-scrollbar{display:none}
+.sph img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.sph .noph{flex:none;width:100%;display:grid;place-items:center;color:#3a3f33}
+.sph .noph svg{width:42%}
+.badge{position:absolute;top:10px;left:10px;z-index:1;padding:4px 10px;border-radius:999px;font:700 12px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:var(--pine);color:#0d0f0b}
+.badge.sold{background:#3a3f33;color:var(--ink)}.badge.custom{background:#f1efe6;color:#1d1f18}
+.dots{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.sbody{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sbody h3{margin:0;font-size:18px}
+.sbody .pr{font:800 22px/1 "Big Shoulders Display",sans-serif;color:var(--lime)}
+.sbody .meta{font-size:13px;color:var(--mute)}
+.sbody p{margin:0;color:#cfd3c8;font-size:15px}
+.sbody .btn{margin-top:auto;align-self:flex-start}
+.sbody .gap{flex:1;min-height:6px}
+.sempty{border:1.5px dashed #3a3f33;border-radius:18px;padding:40px 20px;text-align:center;color:var(--mute)}
+.sempty h3{color:var(--ink)}
+</style>
+<main class="view" data-v="shop" hidden>
+<section id="shop"><div class="wrap">
+<div class="shead"><div><span class="hand">fresh off the printer</span><h2>Shop &amp; gallery</h2></div><p>Prints we've got on the shelf, ready to go, plus custom pieces we've made for folks. See one you like? Ask for it and we'll get back to you to sort out payment and pickup or shipping.</p></div>
+<div class="sfil" id="sfil" role="group" aria-label="Show">
+<button class="chip" type="button" data-f="all" aria-pressed="true">Everything</button>
+<button class="chip" type="button" data-f="for-sale" aria-pressed="false">For sale</button>
+<button class="chip" type="button" data-f="custom" aria-pressed="false">Custom work</button>
+</div>
+<div class="sgrid" id="sgrid"></div>
+<div class="any" style="margin-top:26px"><div><h3>Want something you don't see?</h3><p>Everything here started as somebody's idea. Tell us yours and we'll print it.</p></div><div class="acts3"><a class="btn" href="#order">Start a custom order</a><a class="btn ghost" href="#lab">Try the Lab</a></div></div>
+</div></section>
+</main>
+<div class="sheet" id="bsheet" hidden role="dialog" aria-modal="true" aria-labelledby="bH">
+<div class="card">
+<button class="x" type="button" data-bclose aria-label="Close">×</button>
+<div class="hd"><img id="bImg" alt="" hidden><div><span class="hand">Good pick.</span><h3 id="bH">Ask for <span id="bT"></span></h3></div></div>
+<form id="bForm" novalidate>
+<p>No payment yet. Send this and we'll check it's still on the shelf, then reach out to sort out payment and getting it to you.</p>
+<div class="field"><label for="bn">Your name</label><input id="bn" autocomplete="name" required></div>
+<div class="row"><div><label for="be">Email</label><input id="be" type="email" autocomplete="email" required></div><div><label for="bp">Phone (optional)</label><input id="bp" type="tel" autocomplete="tel" inputmode="tel"></div></div>
+<div class="row"><div><label for="bq">How many?</label><input id="bq" type="number" min="1" value="1" inputmode="numeric"></div><div><label for="bg">Getting it</label><select id="bg"><option>Local pickup</option><option>Ship it to me</option><option>Not sure yet</option></select></div></div>
+<div class="field"><label for="bnote">Anything else? (optional)</label><textarea id="bnote" maxlength="1500" placeholder="Color preference, a gift note, when you need it…"></textarea></div>
+<div id="bMsg" aria-live="polite"></div>
+<button class="btn big" type="submit" id="bGo">Send my request</button>
+<button class="later" type="button" data-bclose>Keep browsing</button>
+</form>
+<div class="done" id="bDone" hidden><span class="stampy">Requested</span><h3>Thanks, <span id="bName"></span>!</h3><p>We'll be in touch soon about <span id="bWhat"></span>.</p><button class="btn" type="button" data-bclose>Back to the shop</button></div>
+</div>
+</div>
+
 <main class="view" data-v="inbox" hidden>
 <section id="inbox"><div class="wrap">
 <div class="head"><div><h2>Order inbox</h2><p>Only you and your editors can see this section.</p></div><button class="btn ghost" id="rf" type="button">Refresh</button></div>
@@ -572,7 +628,7 @@ body{padding-bottom:0;padding-left:108px}
 .sheet h3{font:800 27px/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0}
 .sheet p{color:#5b5747;font-size:15.5px}
 .sheet label{color:var(--kink)}
-.sheet input,.sheet textarea{background:#fff;color:var(--kink);border:1.5px solid #d6ccb4;border-radius:8px}
+.sheet input,.sheet textarea,.sheet select{background:#fff;color:var(--kink);border:1.5px solid #d6ccb4;border-radius:8px}
 .sheet input::placeholder,.sheet textarea::placeholder{color:#a39b85}
 .sheet .row{margin-bottom:12px}.sheet .field{margin-bottom:14px}.sheet textarea{min-height:96px}
 .sheet .btn.big{margin-top:4px}.sheet .later{display:block;margin:12px auto 0;background:none;border:0;color:#5b5747;font:600 15px Barlow,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
@@ -599,6 +655,7 @@ body{padding-bottom:0;padding-left:108px}
 <a class="tbrand" href="#home" aria-label="Mainely 3D home"><svg viewBox="40 0 320 350" width="40" height="44"><path d="M176 8h48v8l-24 30-24-30z" fill="#fff"/><use href="#tree" fill="none" stroke="#6f8f3c" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/></svg><span>MAINELY 3D</span></a>
 <a href="#home" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10.2 1.8h3.6L12 4.2z" fill="currentColor"/><path d="M12 5L14 7H10L8.6 9.5H15.4L17 12H7L5.6 14.5H18.4L20 17H4L3 19.5H21L15 21.8H9.5" stroke-width="1.7"/></svg>Home</a>
 <a href="#lab" data-t="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Lab</a>
+<a href="#shop" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h16l-1.2 11H5.2z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>Shop</a>
 <a href="#order" data-t="order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Order</a>
 <span class="tfoot">made in Maine</span>
 </nav>
@@ -653,11 +710,11 @@ $('#svc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 
 /* App views */
 let inboxOK=false;
-const VIEWS=['home','lab','order','inbox'];
+const VIEWS=['home','lab','shop','order','inbox'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='inbox'&&!inboxOK))v='home';
 document.querySelectorAll('.view').forEach(el=>el.hidden=el.dataset.v!==v);
 document.querySelectorAll('.tabs a').forEach(a=>a.dataset.t===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-document.documentElement.style.scrollBehavior='auto';scrollTo(0,0);document.documentElement.style.scrollBehavior='';if(v==='lab')requestAnimationFrame(()=>printLab());if(v==='order')requestAnimationFrame(()=>printSteps())}
+document.documentElement.style.scrollBehavior='auto';scrollTo(0,0);document.documentElement.style.scrollBehavior='';if(v==='lab')requestAnimationFrame(()=>printLab());if(v==='order')requestAnimationFrame(()=>printSteps());if(v==='shop')loadShop()}
 addEventListener('hashchange',route);route();
 $('#hCue').addEventListener('click',()=>$('#more').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 
@@ -1092,6 +1149,7 @@ async function saveOrder(rec){const fd=new FormData();fd.append('form-name','ord
 const f={source:rec.source||'Custom order form',name:rec.name,email:rec.email,phone:rec.phone,business:rec.business,type:rec.type,detail:rec.detail,quantity:rec.qty,description:rec.description,size:rec.dims,colors:(rec.colors||[]).join(', '),color_notes:rec.colorNotes,needed_by:rec.due,budget:rec.budget,internal_estimate:rec.estimate||'',lab_model:rec.model||''};
 for(const k in f)fd.append(k,f[k]==null?'':String(f[k]));
 (rec.photos||[]).filter(Boolean).slice(0,4).forEach((d,i)=>{try{fd.append('photo'+(i+1),toBlob(d),'photo-'+(i+1)+'.jpg')}catch{}});
+if(rec.model){try{const md=JSON.parse(rec.model),m=M3.build(md.parts);if(m){const b=new Blob([M3.stl(m)],{type:'model/stl'});if(b.size<5e6)fd.append('model_stl',b,fname(md.title))}}catch{}}
 const r=await fetch('/',{method:'POST',body:fd});if(!r.ok)throw new Error('form '+r.status)}
 
 /* Owner inbox: only shows when this viewer can read orders */
@@ -1110,12 +1168,58 @@ ${(o.photos||[]).filter(p=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)).
 $('#rf').addEventListener('click',loadInbox);
 $('#ilist').addEventListener('click',async e=>{const b=e.target.closest('[data-stl]');if(!b||!dlsO)return;const o=inboxAll.find(x=>String(x.created)===b.dataset.stl);
 try{const md=JSON.parse(o.model),m=M3.build(md.parts);if(!m)throw 0;await dlsO.save({filename:fname(md.title),data:new Blob([M3.stl(m)])});b.textContent='Saved'}catch{b.textContent='Couldn\'t save'}});
+
+/* Shop & gallery: items live in /shop/items.json */
+var shopItems=null,shopFilter='all',buyItem=null,buyLast=null;
+const SHOP_ART='<div class="noph"><svg viewBox="40 0 320 350" aria-hidden="true"><use href="#tree" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/></svg></div>';
+async function loadShop(){
+if(!shopItems){$('#sgrid').innerHTML='<p class="note">Loading the shelf…</p>';
+try{const r=await fetch('/shop/items.json',{cache:'no-cache'});const j=await r.json();shopItems=(Array.isArray(j)?j:j.items||[]).filter(x=>x&&x.title&&!x.hidden)}catch{shopItems=[]}}
+renderShop()}
+function renderShop(){
+const list=shopItems.filter(x=>shopFilter==='all'||(shopFilter==='for-sale'?x.status!=='custom':x.status==='custom'));
+document.querySelectorAll('#sfil button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===shopFilter)));
+if(!list.length){$('#sgrid').innerHTML=`<div class="sempty" style="grid-column:1/-1"><h3>${shopItems.length?'Nothing here right now.':'New pieces are on the printer.'}</h3><p>${shopItems.length?'Try another filter, or':'Check back soon, or'} send us your own idea.</p></div>`;return}
+$('#sgrid').innerHTML=list.map(x=>{const i=shopItems.indexOf(x),ph=(Array.isArray(x.photos)?x.photos:[x.photo]).filter(p=>typeof p==='string'&&p);
+const st=x.status==='custom'?['custom','Custom work']:x.status==='sold'||(+x.qty===0&&x.qty!=null&&x.qty!=='')?['sold','Sold out']:['','For sale'];
+const sold=st[0]==='sold',custom=st[0]==='custom';
+const meta=[x.size,x.colors,!custom&&!sold&&+x.qty>1?x.qty+' available':''].filter(Boolean).map(esc).join(' · ');
+return`<article class="sitem"><div class="sph" tabindex="0" aria-label="Photos of ${esc(x.title)}"><span class="badge ${st[0]}">${st[1]}</span>${ph.length?ph.map((p,k)=>`<img src="${esc(p)}" alt="${esc(x.title)}${ph.length>1?', photo '+(k+1):''}" loading="lazy">`).join(''):SHOP_ART}${ph.length>1?`<span class="dots">swipe for ${ph.length} photos</span>`:''}</div>
+<div class="sbody"><h3>${esc(x.title)}</h3>${!custom&&x.price?`<span class="pr">${esc(x.price)}</span>`:''}${meta?`<span class="meta">${meta}</span>`:''}${x.description?`<p>${esc(x.description)}</p>`:''}<span class="gap"></span>
+${custom?`<button class="btn ghost" type="button" data-like="${i}">Want one like this?</button>`:sold?`<button class="btn ghost" type="button" data-like="${i}">Ask us to print another</button>`:`<button class="btn" type="button" data-buy="${i}">Request to buy</button>`}</div></article>`}).join('')}
+$('#sfil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;shopFilter=b.dataset.f;if(shopItems)renderShop()});
+$('#sgrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-like]');if(!b)return;const x=shopItems[+(b.dataset.buy??b.dataset.like)];if(!x)return;
+if(b.dataset.buy!=null){openBuy(x);return}
+location.hash='#order';setTimeout(()=>{const types=[...$('#fs').options].map(o=>o.value);if(types.includes(x.category)){$('#fs').value=x.category;onType()}
+$('#fd').value=`Something like "${x.title}" from your shop & gallery.\n\n`;upd();$('#fd').focus()},60)});
+const bsheet=$('#bsheet');
+function openBuy(x){buyItem=x;buyLast=document.activeElement;const ph=(Array.isArray(x.photos)?x.photos:[x.photo]).find(p=>typeof p==='string'&&p);
+$('#bImg').hidden=!ph;if(ph){$('#bImg').src=ph;$('#bImg').alt=x.title}$('#bT').textContent=x.title;
+const max=+x.qty>0?+x.qty:null;$('#bq').value=1;if(max)$('#bq').max=max;else $('#bq').removeAttribute('max');
+$('#bForm').hidden=false;$('#bDone').hidden=true;$('#bMsg').innerHTML='';bsheet.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#bn').focus(),50)}
+function closeBuy(){bsheet.hidden=true;document.body.style.overflow='';buyLast?.focus?.()}
+bsheet.addEventListener('click',e=>{if(e.target===bsheet||e.target.closest('[data-bclose]'))closeBuy()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bsheet.hidden)closeBuy()});
+let bBusy=false;
+$('#bForm').addEventListener('submit',async e=>{e.preventDefault();if(bBusy||!buyItem)return;const x=buyItem,m=$('#bMsg');
+const name=$('#bn').value.trim(),email=$('#be').value.trim(),phone=$('#bp').value.trim(),how=$('#bg').value,notes=$('#bnote').value.trim();
+let qty=Math.max(1,Math.round(+$('#bq').value||1));if(+x.qty>0)qty=Math.min(qty,+x.qty);
+const bad=!name?'#bn':!/^\S+@\S+\.\S+$/.test(email)?'#be':null;
+if(bad){m.innerHTML='<p class="err">Please add your name and a valid email so we can reach you.</p>';$(bad).focus();return}
+const desc=`REQUEST TO BUY: ${x.title}${x.id?' ['+x.id+']':''}\nListed price: ${x.price||'not listed'}\nQuantity wanted: ${qty}${+x.qty>0?' (shelf shows '+x.qty+')':''}\nGetting it: ${how}\n\n${notes||'(no notes)'}`;
+bBusy=true;$('#bGo').disabled=true;$('#bGo').textContent='Sending…';
+try{await saveOrder({source:'Shop: request to buy',name,email,phone,business:'',type:'Shop item',detail:x.title,qty,description:desc,dims:x.size||'',colors:x.colors?[x.colors]:[],colorNotes:'',due:'',budget:x.price||'',estimate:'',model:null,photos:[]});
+$('#bName').textContent=name.split(' ')[0];$('#bWhat').textContent=x.title;$('#bForm').hidden=true;$('#bDone').hidden=false;$('#bForm').reset();$('#bDone .btn').focus()}
+catch{const t=`Request to buy from Mainely 3D\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\n\n${desc}`;
+m.innerHTML='<div class="msg warn">We couldn\'t send this from here. Copy it and send it to Mainely 3D.<pre class="copy" id="bCp"></pre><button class="btn ghost" type="button" id="bCpb">Copy request</button></div>';
+$('#bCp').textContent=t;$('#bCpb').onclick=()=>navigator.clipboard.writeText(t).then(()=>$('#bCpb').textContent='Copied').catch(()=>$('#bCpb').textContent='Select the text above to copy')}
+finally{bBusy=false;$('#bGo').disabled=false;$('#bGo').textContent='Send my request'}});
 }
 </script>
 <form name="order" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden aria-hidden="true">
 <input name="bot-field"><input name="source"><input name="name"><input name="email"><input name="phone"><input name="business"><input name="type"><input name="detail"><input name="quantity">
 <textarea name="description"></textarea><input name="size"><input name="colors"><input name="color_notes"><input name="needed_by"><input name="budget"><input name="internal_estimate"><textarea name="lab_model"></textarea>
-<input type="file" name="photo1"><input type="file" name="photo2"><input type="file" name="photo3"><input type="file" name="photo4">
+<input type="file" name="photo1"><input type="file" name="photo2"><input type="file" name="photo3"><input type="file" name="photo4"><input type="file" name="model_stl">
 </form>
 </body>
 </html>
